@@ -3,17 +3,18 @@ on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-latest
-    container: ps2dev/ps2dev:latest
     steps:
       - uses: actions/checkout@v4
-      - name: Compile
+      - name: Compile in PS2 docker
         run: |
-          apk add --no-cache xorriso || apt-get update && apt-get install -y xorriso || true
-          make
+          docker run --rm -v "$PWD:/src" -w /src ps2dev/ps2dev:latest make
+          ls -lh
+      - name: Make ISO
+        run: |
+          sudo apt-get update && sudo apt-get install -y xorriso
           mkdir -p iso
           cp SNAKE.ELF SYSTEM.CNF iso/
           xorriso -as mkisofs -o snake.iso -iso-level 2 iso/
-          ls -lh
       - uses: actions/upload-artifact@v4
         with:
           name: snake-iso
